@@ -3,493 +3,247 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة المستودعات والهندسة</title>
+  <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f172a" />
-  <title>نظام إدارة المستودعات — مزامنة فورية</title>
-
-  <!-- Web App Manifest مدمج لدعم PWA -->
-  <link rel="manifest" id="pwa-manifest" />
-
-  <!-- Firebase Compat SDKs (متوافقة مع النشر المباشر على GitHub Pages) -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f4f6f9;
       --card: #ffffff;
-      --primary: #0f172a;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --success: #16a34a;
-      --warning: #d97706;
-      --danger: #dc2626;
       --text: #0f172a;
       --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
       --border: #e2e8f0;
-      --radius: 12px;
+      --success: #15803d;
+      --danger: #b91c1c;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
     }
 
     body {
+      margin: 0;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      padding-bottom: 40px;
     }
 
     header {
-      background: var(--primary);
+      background: #0f172a;
       color: #fff;
-      padding: 16px 24px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
-    }
-
-    .header-inner {
-      max-width: 1200px;
-      margin: 0 auto;
+      padding: 14px 20px;
       display: flex;
       flex-wrap: wrap;
+      gap: 12px;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
     }
 
-    .brand {
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .role-box {
       display: flex;
       align-items: center;
-      gap: 10px;
-    }
-
-    .brand h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    .brand small {
-      display: block;
-      font-size: 0.78rem;
-      color: #cbd5e1;
-    }
-
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    select, input, button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
       font-weight: 600;
     }
 
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #f59e0b;
+    button:hover {
+      background: var(--primary-hover);
     }
 
-    .dot.online {
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
+    button.secondary {
+      background: #334155;
     }
 
-    .dot.offline {
-      background: #ef4444;
+    button.danger {
+      background: var(--danger);
     }
 
     .container {
-      max-width: 1200px;
-      margin: 24px auto 0;
+      max-width: 1100px;
+      margin: 20px auto;
       padding: 0 16px;
     }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    .stat-card .label {
-      color: var(--muted);
-      font-size: 0.88rem;
-      margin-bottom: 6px;
-    }
-
-    .stat-card .value {
-      font-size: 1.65rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 24px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    .panel-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+    nav {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
       gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
     }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
-      align-items: end;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #334155;
-    }
-
-    .field input,
-    .field select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.95rem;
+    nav button.tab-btn {
       background: #fff;
       color: var(--text);
+      border: 1px solid var(--border);
     }
 
-    .field input:focus,
-    .field select:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-    }
-
-    .btn {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-primary {
-      background: var(--accent);
+    nav button.tab-btn.active {
+      background: var(--primary);
       color: #fff;
+      border-color: var(--primary);
     }
 
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: #1e293b;
-    }
-
-    .btn-secondary:hover {
-      background: #cbd5e1;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      border-radius: 6px;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-
-    .btn-warning {
-      background: var(--warning);
-      color: #fff;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: space-between;
-      align-items: center;
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
       margin-bottom: 16px;
     }
 
-    .toolbar-left {
-      display: flex;
-      flex-wrap: wrap;
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
-      flex: 1;
-    }
-
-    .toolbar input,
-    .toolbar select {
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      min-width: 190px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
+      margin-top: 12px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      text-align: right;
+      margin-top: 12px;
     }
 
-    th,
-    td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.92rem;
-      white-space: nowrap;
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: right;
     }
 
     th {
       background: #f8fafc;
-      font-weight: 700;
-      color: #334155;
     }
 
-    tr:hover td {
-      background: #f8fafc;
+    .status {
+      font-size: 0.85rem;
+      color: #cbd5e1;
     }
 
-    .status-pill {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
+    .hidden {
+      display: none !important;
     }
 
-    .status-ok {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .status-low {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .status-out {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .actions {
+    .page-toggle-row {
       display: flex;
-      gap: 6px;
       align-items: center;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 20px;
-      background: var(--primary);
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: 0.2s ease;
-      z-index: 100;
-      pointer-events: none;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="header-inner">
-      <div class="brand">
-        <div>
-          <h1>📦 نظام إدارة المستودعات</h1>
-          <small>مزامنة فورية متعددة المستخدمين — Firebase Realtime Database</small>
-        </div>
-      </div>
-      <div class="sync-badge" id="syncBadge">
-        <span class="dot" id="syncDot"></span>
-        <span id="syncText">جاري الاتصال...</span>
-      </div>
+    <div>
+      <h1>نظام إدارة المستودعات والهندسة</h1>
+      <div id="syncStatus" class="status">جاري التهيئة...</div>
+    </div>
+
+    <div class="role-box">
+      <label for="roleSelect">الدور الحالي:</label>
+      <select id="roleSelect">
+        <option value="Admin">Admin (إدارة)</option>
+        <option value="Engineer">Engineer (مهندس)</option>
+        <option value="Technician">Technician (فني)</option>
+      </select>
     </div>
   </header>
 
-  <main class="container">
-    <!-- بطاقات الإحصاءات -->
-    <section class="stats-grid">
-      <div class="stat-card">
-        <div class="label">إجمالي الأصناف</div>
-        <div class="value" id="statItemsCount">0</div>
+  <div class="container">
+    <nav id="navBar">
+      <button class="tab-btn active" data-page="inventory">المخزون والأصناف</button>
+      <button class="tab-btn" data-page="movements">حركات الصرف والإدخال</button>
+      <button class="tab-btn" data-page="settings">إعدادات الصلاحيات والصفحات</button>
+    </nav>
+
+    <!-- صفحة المخزون -->
+    <section id="page-inventory" class="card page-section">
+      <h2>إدارة المخزون والأصناف</h2>
+      <div class="grid-form">
+        <input id="itemCode" type="text" placeholder="كود الصنف (مثال: INV-101)" />
+        <input id="itemName" type="text" placeholder="اسم الصنف / القطعة" />
+        <input id="itemQty" type="number" min="0" placeholder="الكمية" />
+        <input id="itemUnit" type="text" placeholder="الوحدة (قطعة، متر، كرتون)" />
+        <button id="addItemBtn">إضافة / تحديث صنف</button>
       </div>
-      <div class="stat-card">
-        <div class="label">إجمالي الكميات بالمستودع</div>
-        <div class="value" id="statTotalQty">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="label">أصناف منخفضة المخزون</div>
-        <div class="value" id="statLowCount" style="color: var(--warning);">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="label">أصناف نافدة</div>
-        <div class="value" id="statOutCount" style="color: var(--danger);">0</div>
-      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>الكود</th>
+            <th>اسم الصنف</th>
+            <th>الكمية</th>
+            <th>الوحدة</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="itemsTableBody"></tbody>
+      </table>
     </section>
 
-    <!-- نموذج إضافة / تعديل صنف -->
-    <section class="panel">
-      <div class="panel-title">
-        <span id="formTitle">إضافة صنف جديد</span>
-        <button type="button" class="btn btn-secondary btn-sm" id="cancelEditBtn" style="display: none;">
-          إلغاء التعديل
-        </button>
+    <!-- صفحة الحركات -->
+    <section id="page-movements" class="card page-section hidden">
+      <h2>حركات الصرف والإدخال</h2>
+      <div class="grid-form">
+        <select id="moveType">
+          <option value="صرف">صرف</option>
+          <option value="إدخال">إدخال</option>
+        </select>
+        <input id="moveItem" type="text" placeholder="اسم الصنف أو الكود" />
+        <input id="moveQty" type="number" min="1" placeholder="الكمية" />
+        <input id="moveBy" type="text" placeholder="اسم المنفّذ / المهندس / الفني" />
+        <button id="addMoveBtn">تسجيل الحركة</button>
       </div>
-      <form id="itemForm" class="form-grid">
-        <div class="field">
-          <label for="itemCode">رمز الصنف (SKU)</label>
-          <input type="text" id="itemCode" placeholder="مثال: WH-101" required />
-        </div>
-        <div class="field">
-          <label for="itemName">اسم الصنف</label>
-          <input type="text" id="itemName" placeholder="مثال: مضخة مياه غاطسة" required />
-        </div>
-        <div class="field">
-          <label for="itemCategory">التصنيف</label>
-          <input type="text" id="itemCategory" placeholder="مثال: ميكانيكي / كهربائي" required />
-        </div>
-        <div class="field">
-          <label for="itemQty">الكمية الحالية</label>
-          <input type="number" id="itemQty" min="0" value="0" required />
-        </div>
-        <div class="field">
-          <label for="itemMinQty">حد التنبيه (الحد الأدنى)</label>
-          <input type="number" id="itemMinQty" min="0" value="5" required />
-        </div>
-        <div class="field">
-          <label for="itemLocation">الموقع / الرف</label>
-          <input type="text" id="itemLocation" placeholder="مثال: مستودع أ - رف 3" />
-        </div>
-        <div class="field">
-          <button type="submit" class="btn btn-primary" id="submitBtn" style="width: 100%;">
-            حفظ الصنف
-          </button>
-        </div>
-      </form>
+
+      <table>
+        <thead>
+          <tr>
+            <th>النوع</th>
+            <th>الصنف</th>
+            <th>الكمية</th>
+            <th>المنفّذ</th>
+            <th>الدور</th>
+            <th>الوقت</th>
+          </tr>
+        </thead>
+        <tbody id="movesTableBody"></tbody>
+      </table>
     </section>
 
-    <!-- جدول الأصناف والبحث -->
-    <section class="panel">
-      <div class="panel-title">
-        <span>قائمة المخزون</span>
-        <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">
-          تصدير CSV
-        </button>
-      </div>
-
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <input type="search" id="searchInput" placeholder="ابحث بالاسم أو الرمز أو الموقع..." />
-          <select id="categoryFilter">
-            <option value="">كل التصنيفات</option>
-          </select>
-          <select id="statusFilter">
-            <option value="">كل الحالات</option>
-            <option value="ok">متوفر</option>
-            <option value="low">منخفض</option>
-            <option value="out">نافد</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>الرمز</th>
-              <th>اسم الصنف</th>
-              <th>التصنيف</th>
-              <th>الموقع</th>
-              <th>الكمية</th>
-              <th>الحد الأدنى</th>
-              <th>الحالة</th>
-              <th>آخر تحديث</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody id="itemsTableBody">
-            <tr>
-              <td colspan="9" class="empty-state">جاري تحميل البيانات...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <!-- صفحة الصلاحيات وإخفاء الصفحات -->
+    <section id="page-settings" class="card page-section hidden">
+      <h2>إعدادات الصفحات والصلاحيات</h2>
+      <p>تحكم في ظهور الصفحات لكل دور (يُحفظ ويُزامن تلقائياً):</p>
+      <div id="permissionsMatrix"></div>
     </section>
-  </main>
+  </div>
 
-  <div class="toast" id="toast"></div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-  <script>
-    // إعدادات Firebase الخاصة بمشروع إدارة المستودعات
     const firebaseConfig = {
       apiKey: "AIzaSyDQk1HH0WijazpdFnuMT8v-iT_NkcV_RtY",
       authDomain: "warehouse-management-93725.firebaseapp.com",
@@ -501,335 +255,299 @@
       measurementId: "G-RJ47KC2PPR"
     };
 
-    // تهيئة PWA Manifest ديناميكياً
-    const manifestObj = {
-      name: "نظام إدارة المستودعات",
-      short_name: "المستودعات",
-      start_url: ".",
-      display: "standalone",
-      background_color: "#f1f5f9",
-      theme_color: "#0f172a",
-      icons: []
+    const DB_PATH = "warehouse_management_1/state";
+    const LOCAL_KEY = "wm1_state_v1";
+
+    const DEFAULT_STATE = {
+      currentRole: "Admin",
+      activePage: "inventory",
+      items: [],
+      movements: [],
+      rolePages: {
+        Admin: { inventory: true, movements: true, settings: true },
+        Engineer: { inventory: true, movements: true, settings: false },
+        Technician: { inventory: true, movements: true, settings: false }
+      }
     };
-    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
-    document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
 
-    // تهيئة Firebase Realtime Database
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-    const itemsRef = db.ref("warehouse/items");
-    const connectedRef = db.ref(".info/connected");
+    let state = loadInitialState();
+    let isApplyingRemote = false;
 
-    const LOCAL_STORAGE_KEY = "warehouse_items_backup_v1";
-    let items = [];
-    let editingId = null;
-    let isApplyingRemoteUpdate = false;
+    const syncStatusEl = document.getElementById("syncStatus");
+    const roleSelectEl = document.getElementById("roleSelect");
 
-    // عناصر الواجهة
-    const syncDot = document.getElementById("syncDot");
-    const syncText = document.getElementById("syncText");
-    const itemForm = document.getElementById("itemForm");
-    const formTitle = document.getElementById("formTitle");
-    const submitBtn = document.getElementById("submitBtn");
-    const cancelEditBtn = document.getElementById("cancelEditBtn");
-    const itemsTableBody = document.getElementById("itemsTableBody");
-    const searchInput = document.getElementById("searchInput");
-    const categoryFilter = document.getElementById("categoryFilter");
-    const statusFilter = document.getElementById("statusFilter");
-    const exportCsvBtn = document.getElementById("exportCsvBtn");
-    const toastEl = document.getElementById("toast");
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    function cloneDefaultState() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
-    function saveLocalBackup(data) {
+    function mergeStateWithDefaults(incoming) {
+      const base = cloneDefaultState();
+      if (!incoming || typeof incoming !== "object") return base;
+      return {
+        ...base,
+        ...incoming,
+        items: Array.isArray(incoming.items) ? incoming.items : base.items,
+        movements: Array.isArray(incoming.movements) ? incoming.movements : base.movements,
+        rolePages: {
+          ...base.rolePages,
+          ...(incoming.rolePages || {}),
+          Admin: { ...base.rolePages.Admin, ...(incoming.rolePages?.Admin || {}) },
+          Engineer: { ...base.rolePages.Engineer, ...(incoming.rolePages?.Engineer || {}) },
+          Technician: { ...base.rolePages.Technician, ...(incoming.rolePages?.Technician || {}) }
+        }
+      };
+    }
+
+    function loadInitialState() {
       try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
-      } catch (e) {
-        // تجاهل أخطاء التخزين المحلي عند امتلاء السعة
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (!raw) return cloneDefaultState();
+        return mergeStateWithDefaults(JSON.parse(raw));
+      } catch (_) {
+        return cloneDefaultState();
       }
     }
 
-    function loadLocalBackup() {
+    function saveLocalState(nextState) {
       try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(nextState));
+      } catch (_) {}
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const dbRef = ref(db, DB_PATH);
+
+    onValue(
+      dbRef,
+      (snapshot) => {
+        const payload = snapshot.val();
+        if (!payload || !payload.data) {
+          syncStatusEl.textContent = "متصل بـ Firebase (بانتظار أول مزامنة)";
+          return;
+        }
+        isApplyingRemote = true;
+        try {
+          state = mergeStateWithDefaults(payload.data);
+          saveLocalState(state);
+          renderAll();
+          syncStatusEl.textContent = "مزامنة فورية نشطة مع Firebase";
+        } finally {
+          isApplyingRemote = false;
+        }
+      },
+      (err) => {
+        syncStatusEl.textContent = "وضع محلي (تحقق من إعدادات/قواعد Firebase)";
+        console.error(err);
       }
-    }
+    );
 
-    function getStatusInfo(qty, minQty) {
-      const q = Number(qty) || 0;
-      const m = Number(minQty) || 0;
-      if (q <= 0) return { key: "out", label: "نافد", cls: "status-out" };
-      if (q <= m) return { key: "low", label: "منخفض", cls: "status-low" };
-      return { key: "ok", label: "متوفر", cls: "status-ok" };
-    }
+    async function persistState() {
+      saveLocalState(state);
+      renderAll();
+      if (isApplyingRemote) return;
 
-    function formatDate(ts) {
-      if (!ts) return "—";
       try {
-        return new Date(ts).toLocaleString("ar-SA", {
-          dateStyle: "short",
-          timeStyle: "short"
+        await set(dbRef, {
+          data: state,
+          updatedAt: Date.now()
         });
-      } catch (e) {
-        return "—";
+        syncStatusEl.textContent = "تم الحفظ والمزامنة فوراً";
+      } catch (err) {
+        syncStatusEl.textContent = "حُفظ محلياً (تعذر الإرسال السحابي)";
+        console.error(err);
       }
     }
 
-    function updateStats() {
-      const totalItems = items.length;
-      const totalQty = items.reduce((acc, it) => acc + (Number(it.qty) || 0), 0);
-      const lowCount = items.filter((it) => getStatusInfo(it.qty, it.minQty).key === "low").length;
-      const outCount = items.filter((it) => getStatusInfo(it.qty, it.minQty).key === "out").length;
-
-      document.getElementById("statItemsCount").textContent = totalItems;
-      document.getElementById("statTotalQty").textContent = totalQty;
-      document.getElementById("statLowCount").textContent = lowCount;
-      document.getElementById("statOutCount").textContent = outCount;
+    function getAllowedPages(role) {
+      const map = state.rolePages[role] || DEFAULT_STATE.rolePages.Technician;
+      return Object.keys(map).filter((pageKey) => map[pageKey]);
     }
 
-    function refreshCategoryFilter() {
-      const currentVal = categoryFilter.value;
-      const categories = [...new Set(items.map((it) => (it.category || "").trim()).filter(Boolean))].sort();
-      categoryFilter.innerHTML = '<option value="">كل التصنيفات</option>';
-      categories.forEach((cat) => {
-        const opt = document.createElement("option");
-        opt.value = cat;
-        opt.textContent = cat;
-        categoryFilter.appendChild(opt);
-      });
-      if (categories.includes(currentVal)) {
-        categoryFilter.value = currentVal;
+    function renderNavigationAndPages() {
+      roleSelectEl.value = state.currentRole;
+      const allowed = getAllowedPages(state.currentRole);
+
+      if (!allowed.includes(state.activePage)) {
+        state.activePage = allowed[0] || "inventory";
       }
-    }
 
-    function renderTable() {
-      updateStats();
-      refreshCategoryFilter();
-
-      const q = searchInput.value.trim().toLowerCase();
-      const cat = categoryFilter.value;
-      const st = statusFilter.value;
-
-      const filtered = items.filter((it) => {
-        const status = getStatusInfo(it.qty, it.minQty).key;
-        const matchesQuery =
-          !q ||
-          (it.code || "").toLowerCase().includes(q) ||
-          (it.name || "").toLowerCase().includes(q) ||
-          (it.location || "").toLowerCase().includes(q) ||
-          (it.category || "").toLowerCase().includes(q);
-        const matchesCat = !cat || it.category === cat;
-        const matchesStatus = !st || status === st;
-        return matchesQuery && matchesCat && matchesStatus;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const page = btn.dataset.page;
+        const canSee = allowed.includes(page);
+        btn.classList.toggle("hidden", !canSee);
+        btn.classList.toggle("active", page === state.activePage);
       });
 
-      if (filtered.length === 0) {
-        itemsTableBody.innerHTML =
-          '<tr><td colspan="9" class="empty-state">لا توجد أصناف مطابقة للعرض حالياً.</td></tr>';
-        return;
-      }
+      document.querySelectorAll(".page-section").forEach((sec) => {
+        const idPage = sec.id.replace("page-", "");
+        sec.classList.toggle("hidden", idPage !== state.activePage || !allowed.includes(idPage));
+      });
+    }
 
-      itemsTableBody.innerHTML = filtered
-        .map((it) => {
-          const status = getStatusInfo(it.qty, it.minQty);
-          return `
-            <tr>
-              <td><strong>${escapeHtml(it.code || "—")}</strong></td>
-              <td>${escapeHtml(it.name || "—")}</td>
-              <td>${escapeHtml(it.category || "—")}</td>
-              <td>${escapeHtml(it.location || "—")}</td>
-              <td><strong>${Number(it.qty) || 0}</strong></td>
-              <td>${Number(it.minQty) || 0}</td>
-              <td><span class="status-pill ${status.cls}">${status.label}</span></td>
-              <td>${formatDate(it.updatedAt)}</td>
-              <td>
-                <div class="actions">
-                  <button type="button" class="btn btn-success btn-sm" onclick="adjustQty('${it.id}', 1)" title="زيادة 1">+</button>
-                  <button type="button" class="btn btn-warning btn-sm" onclick="adjustQty('${it.id}', -1)" title="إنقاص 1">-</button>
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="startEdit('${it.id}')">تعديل</button>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteItem('${it.id}')">حذف</button>
-                </div>
-              </td>
-            </tr>
+    function renderItems() {
+      const tbody = document.getElementById("itemsTableBody");
+      const canEdit = state.currentRole === "Admin" || state.currentRole === "Engineer";
+      document.getElementById("addItemBtn").disabled = !canEdit;
+
+      tbody.innerHTML = "";
+      state.items.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(item.code)}</td>
+          <td>${escapeHtml(item.name)}</td>
+          <td>${Number(item.qty)}</td>
+          <td>${escapeHtml(item.unit)}</td>
+          <td>
+            ${canEdit ? `<button class="danger" data-del-item="${idx}">حذف</button>` : "عرض فقط"}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[data-del-item]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.delItem);
+          state.items.splice(i, 1);
+          persistState();
+        });
+      });
+    }
+
+    function renderMovements() {
+      const tbody = document.getElementById("movesTableBody");
+      tbody.innerHTML = "";
+      state.movements.forEach((m) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(m.type)}</td>
+          <td>${escapeHtml(m.item)}</td>
+          <td>${Number(m.qty)}</td>
+          <td>${escapeHtml(m.by)}</td>
+          <td>${escapeHtml(m.role)}</td>
+          <td>${escapeHtml(m.time)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderPermissionsMatrix() {
+      const box = document.getElementById("permissionsMatrix");
+      const pages = [
+        { key: "inventory", label: "المخزون والأصناف" },
+        { key: "movements", label: "حركات الصرف والإدخال" },
+        { key: "settings", label: "إعدادات الصلاحيات والصفحات" }
+      ];
+      const roles = ["Admin", "Engineer", "Technician"];
+      const isAdmin = state.currentRole === "Admin";
+
+      box.innerHTML = "";
+      roles.forEach((role) => {
+        const wrap = document.createElement("div");
+        wrap.className = "card";
+        wrap.innerHTML = `<strong>الدور: ${role}</strong>`;
+        pages.forEach((p) => {
+          const checked = Boolean(state.rolePages[role]?.[p.key]);
+          const row = document.createElement("div");
+          row.className = "page-toggle-row";
+          row.innerHTML = `
+            <span>${p.label}</span>
+            <input type="checkbox" ${checked ? "checked" : ""} ${!isAdmin ? "disabled" : ""} data-perm-role="${role}" data-perm-page="${p.key}" />
           `;
-        })
-        .join("");
+          wrap.appendChild(row);
+        });
+        box.appendChild(wrap);
+      });
+
+      box.querySelectorAll("[data-perm-role]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const r = chk.dataset.permRole;
+          const p = chk.dataset.permPage;
+          if (!state.rolePages[r]) state.rolePages[r] = {};
+          state.rolePages[r][p] = chk.checked;
+          persistState();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderNavigationAndPages();
+      renderItems();
+      renderMovements();
+      renderPermissionsMatrix();
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
     }
 
-    function resetForm() {
-      editingId = null;
-      itemForm.reset();
-      document.getElementById("itemQty").value = 0;
-      document.getElementById("itemMinQty").value = 5;
-      formTitle.textContent = "إضافة صنف جديد";
-      submitBtn.textContent = "حفظ الصنف";
-      cancelEditBtn.style.display = "none";
-    }
+    roleSelectEl.addEventListener("change", () => {
+      state.currentRole = roleSelectEl.value;
+      persistState();
+    });
 
-    window.startEdit = function (id) {
-      const target = items.find((it) => it.id === id);
-      if (!target) return;
-      editingId = id;
-      document.getElementById("itemCode").value = target.code || "";
-      document.getElementById("itemName").value = target.name || "";
-      document.getElementById("itemCategory").value = target.category || "";
-      document.getElementById("itemQty").value = Number(target.qty) || 0;
-      document.getElementById("itemMinQty").value = Number(target.minQty) || 0;
-      document.getElementById("itemLocation").value = target.location || "";
-      formTitle.textContent = "تعديل بيانات الصنف";
-      submitBtn.textContent = "تحديث الصنف";
-      cancelEditBtn.style.display = "inline-flex";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activePage = btn.dataset.page;
+        persistState();
+      });
+    });
 
-    window.adjustQty = function (id, delta) {
-      const target = items.find((it) => it.id === id);
-      if (!target) return;
-      const nextQty = Math.max(0, (Number(target.qty) || 0) + delta);
-      itemsRef
-        .child(id)
-        .update({
-          qty: nextQty,
-          updatedAt: Date.now()
-        })
-        .then(() => showToast("تم تحديث الكمية"))
-        .catch((err) => showToast("تعذر تحديث الكمية: " + err.message));
-    };
+    document.getElementById("addItemBtn").addEventListener("click", () => {
+      const code = document.getElementById("itemCode").value.trim();
+      const name = document.getElementById("itemName").value.trim();
+      const qty = Number(document.getElementById("itemQty").value);
+      const unit = document.getElementById("itemUnit").value.trim() || "قطعة";
+      if (!code || !name || Number.isNaN(qty)) return;
 
-    window.deleteItem = function (id) {
-      const target = items.find((it) => it.id === id);
-      if (!target) return;
-      if (!confirm(`هل أنت متأكد من حذف الصنف "${target.name}"؟`)) return;
-
-      itemsRef
-        .child(id)
-        .remove()
-        .then(() => {
-          if (editingId === id) resetForm();
-          showToast("تم حذف الصنف");
-        })
-        .catch((err) => showToast("تعذر الحذف: " + err.message));
-    };
-
-    itemForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (isApplyingRemoteUpdate) return;
-
-      const payload = {
-        code: document.getElementById("itemCode").value.trim(),
-        name: document.getElementById("itemName").value.trim(),
-        category: document.getElementById("itemCategory").value.trim(),
-        qty: Math.max(0, Number(document.getElementById("itemQty").value) || 0),
-        minQty: Math.max(0, Number(document.getElementById("itemMinQty").value) || 0),
-        location: document.getElementById("itemLocation").value.trim(),
-        updatedAt: Date.now()
-      };
-
-      if (editingId) {
-        itemsRef
-          .child(editingId)
-          .update(payload)
-          .then(() => {
-            showToast("تم تحديث الصنف ومزامنته");
-            resetForm();
-          })
-          .catch((err) => showToast("خطأ أثناء التحديث: " + err.message));
+      const existingIdx = state.items.findIndex((x) => x.code === code);
+      if (existingIdx >= 0) {
+        state.items[existingIdx] = { code, name, qty, unit };
       } else {
-        const newRef = itemsRef.push();
-        newRef
-          .set(payload)
-          .then(() => {
-            showToast("تمت إضافة الصنف ومزامنته");
-            resetForm();
-          })
-          .catch((err) => showToast("خطأ أثناء الحفظ: " + err.message));
+        state.items.push({ code, name, qty, unit });
       }
+
+      document.getElementById("itemCode").value = "";
+      document.getElementById("itemName").value = "";
+      document.getElementById("itemQty").value = "";
+      persistState();
     });
 
-    cancelEditBtn.addEventListener("click", resetForm);
-    searchInput.addEventListener("input", renderTable);
-    categoryFilter.addEventListener("change", renderTable);
-    statusFilter.addEventListener("change", renderTable);
+    document.getElementById("addMoveBtn").addEventListener("click", () => {
+      const type = document.getElementById("moveType").value;
+      const item = document.getElementById("moveItem").value.trim();
+      const qty = Number(document.getElementById("moveQty").value);
+      const by = document.getElementById("moveBy").value.trim() || state.currentRole;
+      if (!item || !qty || qty <= 0) return;
 
-    exportCsvBtn.addEventListener("click", function () {
-      if (items.length === 0) {
-        showToast("لا توجد بيانات لتصديرها");
-        return;
+      const targetItem = state.items.find(
+        (x) => x.code.toLowerCase() === item.toLowerCase() || x.name.toLowerCase() === item.toLowerCase()
+      );
+      if (targetItem) {
+        targetItem.qty = type === "إدخال"
+          ? Number(targetItem.qty) + qty
+          : Math.max(0, Number(targetItem.qty) - qty);
       }
-      const headers = ["الرمز", "اسم الصنف", "التصنيف", "الموقع", "الكمية", "الحد الأدنى", "آخر تحديث"];
-      const rows = items.map((it) => [
-        it.code || "",
-        it.name || "",
-        it.category || "",
-        it.location || "",
-        Number(it.qty) || 0,
-        Number(it.minQty) || 0,
-        formatDate(it.updatedAt)
-      ]);
-      const csvContent =
-        "\uFEFF" +
-        [headers, ...rows]
-          .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-          .join("\n");
 
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `warehouse-inventory-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("تم تصدير ملف CSV");
+      state.movements.unshift({
+        type,
+        item,
+        qty,
+        by,
+        role: state.currentRole,
+        time: new Date().toLocaleString("ar-SA")
+      });
+
+      document.getElementById("moveItem").value = "";
+      document.getElementById("moveQty").value = "";
+      persistState();
     });
 
-    // تحميل النسخة المحلية مبدئياً ثم الاستماع الفوري لقاعدة البيانات
-    items = loadLocalBackup();
-    renderTable();
-
-    connectedRef.on("value", (snap) => {
-      const connected = snap.val() === true;
-      syncDot.classList.toggle("online", connected);
-      syncDot.classList.toggle("offline", !connected);
-      syncText.textContent = connected ? "متصل — مزامنة مباشرة" : "غير متصل / جاري إعادة الاتصال";
-    });
-
-    itemsRef.on(
-      "value",
-      (snapshot) => {
-        isApplyingRemoteUpdate = true;
-        try {
-          const val = snapshot.val() || {};
-          items = Object.entries(val).map(([id, data]) => ({
-            id,
-            ...data
-          }));
-          items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-          saveLocalBackup(items);
-          renderTable();
-        } finally {
-          isApplyingRemoteUpdate = false;
-        }
-      },
-      (error) => {
-        showToast("تعذر قراءة البيانات من قاعدة البيانات: " + error.message);
-      }
-    );
+    renderAll();
   </script>
 </body>
 </html>
