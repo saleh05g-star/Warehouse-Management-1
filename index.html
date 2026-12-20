@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>الإدارة الهندسية — نظام إدارة المخزون وطلبات المواد</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1d4ed8" />
   <style>
     [href*="netlify"],
     [class*="netlify"],
@@ -380,6 +382,36 @@
       margin-top: 10px;
     }
 
+    .hidden-pages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .role-visibility-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .role-visibility-card h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .check-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
     .eng-print-toolbar {
       display: flex;
       align-items: center;
@@ -687,6 +719,33 @@
         </section>
 
         <section id="roles" class="page-section" data-printable="true" data-print-title="الصلاحيات وكلمات المرور">
+          <div class="panel no-print" id="hiddenPagesManagerPanel">
+            <div class="panel-header"><h3 class="panel-title">👁️ تحكم الإدارة في إخفاء الصفحات عن المهندس والفني</h3></div>
+            <p style="font-size: 13px; font-weight: 500; color: var(--text-muted); margin-top: 0;">
+              اختر الصفحات التي لا تظهر في قوائم التنقل للمهندس أو الفني عند فتح التطبيق (صفحة لوحة القيادة تبقى متاحة دائماً).
+            </p>
+            <div class="hidden-pages-grid">
+              <div class="role-visibility-card">
+                <h4>👷 إخفاء عن المهندس</h4>
+                <label class="check-option"><input type="checkbox" data-hide-role="engineer" data-hide-page="inventory" /> إخفاء سجل الأصناف</label>
+                <label class="check-option"><input type="checkbox" data-hide-role="engineer" data-hide-page="movements" /> إخفاء حركات المخزون</label>
+                <label class="check-option"><input type="checkbox" data-hide-role="engineer" data-hide-page="requests" /> إخفاء طلبات المواد</label>
+                <label class="check-option"><input type="checkbox" data-hide-role="engineer" data-hide-page="roles" /> إخفاء الصلاحيات وكلمات المرور</label>
+              </div>
+              <div class="role-visibility-card">
+                <h4>🔧 إخفاء عن الفني</h4>
+                <label class="check-option"><input type="checkbox" data-hide-role="technician" data-hide-page="inventory" /> إخفاء سجل الأصناف</label>
+                <label class="check-option"><input type="checkbox" data-hide-role="technician" data-hide-page="movements" /> إخفاء حركات المخزون</label>
+                <label class="check-option"><input type="checkbox" data-hide-role="technician" data-hide-page="requests" /> إخفاء طلبات المواد</label>
+                <label class="check-option"><input type="checkbox" data-hide-role="technician" data-hide-page="roles" /> إخفاء الصلاحيات وكلمات المرور</label>
+              </div>
+            </div>
+            <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" style="width: auto;" onclick="EngineeringSystem.saveHiddenPagesConfig()">💾 حفظ إعدادات إخفاء الصفحات</button>
+              <button type="button" class="btn btn-secondary" onclick="EngineeringSystem.resetHiddenPagesConfig()">↺ إظهار جميع الصفحات</button>
+            </div>
+          </div>
+
           <div class="panel no-print" id="passwordEditorPanel">
             <div class="panel-header"><h3 class="panel-title">🔑 تعديل وتغيير كلمات المرور</h3></div>
             <div class="inline-form">
@@ -704,7 +763,7 @@
           <div class="panel">
             <div class="panel-header"><h3 class="panel-title">🛡️ كلمات المرور الحالية ومصفوفة الصلاحيات</h3></div>
             <p class="no-print" style="font-size: 13px; font-weight: 500; color: var(--text-muted); margin-top: 0;">
-              تُحفظ البيانات وكلمات المرور المعدلة تلقائياً في متصفحك (<code>localStorage</code>) وتُضمَّن في نسخة <strong>JSON</strong>.
+              تُحفظ البيانات وإعدادات إخفاء الصفحات وكلمات المرور المعدلة تلقائياً في متصفحك (<code>localStorage</code>) وتُضمَّن في نسخة <strong>JSON</strong>.
             </p>
             <div class="no-print" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
               <button type="button" class="btn btn-primary" onclick="EngineeringSystem.exportBackupJSON()">💾 تحميل نسخة احتياطية JSON</button>
@@ -733,6 +792,12 @@
       const MOVEMENTS_KEY = "eng_system_movements_v4";
       const REQUESTS_KEY = "eng_system_requests_v4";
       const PASSWORDS_KEY = "eng_system_passwords_v4";
+      const HIDDEN_PAGES_KEY = "eng_system_hidden_pages_v1";
+
+      const DEFAULT_HIDDEN_PAGES = Object.freeze({
+        engineer: [],
+        technician: []
+      });
 
       const DEFAULT_USERS = [
         { name: "الإدارة", role: "management", password: "Mgr@2026#1" },
@@ -838,6 +903,79 @@
         localStorage.setItem(key, JSON.stringify(value));
       }
 
+      function getHiddenPagesMap() {
+        const saved = readStorage(HIDDEN_PAGES_KEY, DEFAULT_HIDDEN_PAGES);
+        return {
+          engineer: Array.isArray(saved.engineer) ? saved.engineer.filter((p) => p !== "dashboard") : [],
+          technician: Array.isArray(saved.technician) ? saved.technician.filter((p) => p !== "dashboard") : []
+        };
+      }
+
+      function getHiddenPagesForRole(role) {
+        if (role !== "engineer" && role !== "technician") return [];
+        const map = getHiddenPagesMap();
+        return map[role] || [];
+      }
+
+      function syncHiddenPageCheckboxes() {
+        const map = getHiddenPagesMap();
+        document.querySelectorAll("input[data-hide-role][data-hide-page]").forEach((cb) => {
+          const r = cb.getAttribute("data-hide-role");
+          const p = cb.getAttribute("data-hide-page");
+          cb.checked = Array.isArray(map[r]) && map[r].includes(p);
+        });
+      }
+
+      function saveHiddenPagesConfig() {
+        if (getCurrentRole() !== "management") {
+          alert("عذراً: تعديل إخفاء الصفحات متاح لحساب الإدارة فقط.");
+          return;
+        }
+        const nextMap = { engineer: [], technician: [] };
+        document.querySelectorAll("input[data-hide-role][data-hide-page]").forEach((cb) => {
+          if (!cb.checked) return;
+          const r = cb.getAttribute("data-hide-role");
+          const p = cb.getAttribute("data-hide-page");
+          if ((r === "engineer" || r === "technician") && p && p !== "dashboard") {
+            nextMap[r].push(p);
+          }
+        });
+        writeStorage(HIDDEN_PAGES_KEY, nextMap);
+        applyRoleNavigationVisibility();
+        alert("تم حفظ إعدادات إخفاء الصفحات بنجاح.");
+      }
+
+      function resetHiddenPagesConfig() {
+        if (getCurrentRole() !== "management") {
+          alert("عذراً: إعادة ضبط إخفاء الصفحات متاحة لحساب الإدارة فقط.");
+          return;
+        }
+        writeStorage(HIDDEN_PAGES_KEY, { engineer: [], technician: [] });
+        syncHiddenPageCheckboxes();
+        applyRoleNavigationVisibility();
+        alert("تم إظهار جميع الصفحات للمهندس والفني.");
+      }
+
+      function applyRoleNavigationVisibility() {
+        const role = getCurrentRole();
+        const hiddenForRole = getHiddenPagesForRole(role);
+
+        document.querySelectorAll(".nav-btn[data-target]").forEach((btn) => {
+          const target = btn.getAttribute("data-target");
+          btn.style.display = hiddenForRole.includes(target) ? "none" : "";
+        });
+
+        const hiddenPanel = document.getElementById("hiddenPagesManagerPanel");
+        if (hiddenPanel) {
+          hiddenPanel.style.display = role === "management" ? "" : "none";
+        }
+
+        const activeSection = document.querySelector(".page-section.active");
+        if (activeSection && hiddenForRole.includes(activeSection.id)) {
+          navigateTo("dashboard");
+        }
+      }
+
       function getSavedPasswordsMap() {
         try {
           const raw = localStorage.getItem(PASSWORDS_KEY);
@@ -937,6 +1075,7 @@
           if (sidebarUserInfo) {
             sidebarUserInfo.textContent = getRoleLabelArabic(user.role);
           }
+          applyRoleNavigationVisibility();
         } else {
           if (loginScreen) loginScreen.style.display = "flex";
           if (appShell) appShell.style.display = "none";
@@ -944,11 +1083,14 @@
       }
 
       function navigateTo(pageId) {
+        const hiddenForRole = getHiddenPagesForRole(getCurrentRole());
+        const targetPage = hiddenForRole.includes(pageId) ? "dashboard" : pageId;
+
         document.querySelectorAll(".page-section").forEach((sec) => {
-          sec.classList.toggle("active", sec.id === pageId);
+          sec.classList.toggle("active", sec.id === targetPage);
         });
         document.querySelectorAll(".nav-btn").forEach((btn) => {
-          btn.classList.toggle("active", btn.getAttribute("data-target") === pageId);
+          btn.classList.toggle("active", btn.getAttribute("data-target") === targetPage);
         });
 
         const titles = {
@@ -959,7 +1101,7 @@
           roles: ["🛡️ الصلاحيات وكلمات المرور", "تعديل كلمات المرور الحالية، الصلاحيات، والنسخ الاحتياطي JSON"]
         };
 
-        const pair = titles[pageId] || titles.dashboard;
+        const pair = titles[targetPage] || titles.dashboard;
         const hTitle = document.getElementById("pageHeaderTitle");
         const hSub = document.getElementById("pageHeaderSub");
         if (hTitle) hTitle.textContent = pair[0];
@@ -1451,6 +1593,7 @@
           exportedAt: new Date().toISOString(),
           exportedBy: user ? getRoleLabelArabic(user.role) : "الإدارة",
           passwords: getSavedPasswordsMap(),
+          hiddenPages: getHiddenPagesMap(),
           inventory: readStorage(INVENTORY_KEY, DEFAULT_INVENTORY),
           movements: readStorage(MOVEMENTS_KEY, DEFAULT_MOVEMENTS),
           requests: readStorage(REQUESTS_KEY, DEFAULT_REQUESTS)
@@ -1479,10 +1622,11 @@
           try {
             const data = JSON.parse(String(e.target?.result || "{}"));
             if (data.passwords && typeof data.passwords === "object") writeStorage(PASSWORDS_KEY, data.passwords);
+            if (data.hiddenPages && typeof data.hiddenPages === "object") writeStorage(HIDDEN_PAGES_KEY, data.hiddenPages);
             if (Array.isArray(data.inventory)) writeStorage(INVENTORY_KEY, data.inventory);
             if (Array.isArray(data.movements)) writeStorage(MOVEMENTS_KEY, data.movements);
             if (Array.isArray(data.requests)) writeStorage(REQUESTS_KEY, data.requests);
-            alert("تم استيراد البيانات وكلمات المرور بنجاح.");
+            alert("تم استيراد البيانات وكلمات المرور والإعدادات بنجاح.");
             renderAll();
           } catch {
             alert("تعذر قراءة ملف JSON.");
@@ -1498,6 +1642,8 @@
         renderMovements();
         renderRequests();
         renderPasswordsAndRoles();
+        syncHiddenPageCheckboxes();
+        applyRoleNavigationVisibility();
         attachPrintButtonsToPages();
       }
 
@@ -1534,6 +1680,8 @@
         rejectRequest,
         changeRolePassword,
         resetDefaultPasswords,
+        saveHiddenPagesConfig,
+        resetHiddenPagesConfig,
         printSection,
         exportBackupJSON,
         handleImportFile
