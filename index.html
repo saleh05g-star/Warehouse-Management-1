@@ -119,6 +119,39 @@
       color: var(--text-main);
     }
 
+    .password-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-input-wrap .form-control {
+      padding-left: 44px;
+    }
+
+    .toggle-password-btn {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 17px;
+      line-height: 1;
+      padding: 4px 6px;
+      border-radius: 8px;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toggle-password-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
     .form-control {
       width: 100%;
       padding: 11px 12px;
@@ -441,6 +474,67 @@
       max-width: 240px;
     }
 
+    .meta-tags-panel {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .meta-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .meta-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .meta-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e2e8f0;
+      border: 1px solid #94a3b8;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .meta-chip-del {
+      border: none;
+      background: #b91c1c;
+      color: #ffffff;
+      border-radius: 999px;
+      width: 18px;
+      height: 18px;
+      line-height: 16px;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .meta-chip-del:hover {
+      background: #7f1d1d;
+    }
+
     .dept-manage-box {
       margin-top: 14px;
       padding-top: 14px;
@@ -629,7 +723,10 @@
 
         <div class="form-group">
           <label for="passwordInput">🔑 2. كلمة المرور</label>
-          <input id="passwordInput" type="password" class="form-control" placeholder="أدخل كلمة المرور الخاصة بحسابك" autocomplete="off" />
+          <div class="password-input-wrap">
+            <input id="passwordInput" type="password" class="form-control" placeholder="أدخل كلمة المرور الخاصة بحسابك" autocomplete="off" />
+            <button type="button" id="togglePasswordBtn" class="toggle-password-btn" aria-label="إظهار أو إخفاء كلمة المرور" title="إظهار / إخفاء كلمة المرور" onclick="EngineeringSystem.togglePasswordVisibility()">👁️</button>
+          </div>
         </div>
 
         <button type="button" id="loginSubmitBtn" class="btn btn-primary" onclick="EngineeringSystem.loginSystem()">
@@ -773,10 +870,21 @@
             </div>
 
             <div class="add-unit-row">
-              <input id="newItemTypeInput" type="text" class="form-control" placeholder="إضافة نوع جديد مستقبلاً (مثال: مواد تشغيل)" />
+              <input id="newItemTypeInput" type="text" class="form-control" placeholder="إضافة نوع جديد (مثال: مواد تشغيل)" />
               <button type="button" class="btn btn-secondary btn-sm" onclick="EngineeringSystem.addItemType('newItemTypeInput')">➕ إضافة نوع</button>
               <input id="newUnitInventoryInput" type="text" class="form-control" placeholder="إضافة وحدة جديدة (مثال: لفة، متر، كرتون)" />
               <button type="button" class="btn btn-secondary btn-sm" onclick="EngineeringSystem.addUnit('newUnitInventoryInput')">➕ إضافة وحدة</button>
+            </div>
+
+            <div class="meta-tags-panel">
+              <div class="meta-box">
+                <span class="meta-box-title">🏷️ الأنواع المتاحة (مع خيار حذف):</span>
+                <div id="inventoryTypesChips" class="meta-chips-row"></div>
+              </div>
+              <div class="meta-box">
+                <span class="meta-box-title">📏 الوحدات المتاحة (مع خيار حذف):</span>
+                <div id="inventoryUnitsChips" class="meta-chips-row"></div>
+              </div>
             </div>
 
             <div class="dept-manage-box">
@@ -804,7 +912,7 @@
 
             <div class="table-wrap">
               <table>
-                <thead><tr><th>الكود</th><th>الصنف</th><th>النوع</th><th>القسم</th><th>الكمية</th><th>حد الطلب</th><th>سعر الوحدة</th><th class="no-print">الإجراء</th></tr></thead>
+                <thead><tr><th>الكود</th><th>الصنف</th><th>النوع</th><th>القسم</th><th>الكمية</th><th>حد الطلب</th><th>سعر الوحدة</th><th class="no-print">حذف</th></tr></thead>
                 <tbody id="inventoryTableBody"></tbody>
               </table>
             </div>
@@ -833,13 +941,18 @@
               <input id="newUnitMovementInput" type="text" class="form-control" placeholder="إضافة وحدة جديدة (مثال: قطعة، متر، كرتون)" />
               <button type="button" class="btn btn-secondary btn-sm" onclick="EngineeringSystem.addUnit('newUnitMovementInput')">➕ إضافة وحدة</button>
             </div>
+
+            <div class="meta-box" style="margin-top: 12px;">
+              <span class="meta-box-title">📏 الوحدات المتاحة في حركات المخزون (مع خيار حذف):</span>
+              <div id="movementUnitsChips" class="meta-chips-row"></div>
+            </div>
           </div>
 
           <div class="panel">
             <div class="panel-header"><h3 class="panel-title">📜 سجل حركات المخزون</h3></div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>رقم الحركة</th><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>المرجع</th><th>المنفذ</th><th class="no-print">تعديل المنفذ</th></tr></thead>
+                <thead><tr><th>رقم الحركة</th><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>المرجع</th><th>المنفذ</th><th class="no-print">تعديل / حذف</th></tr></thead>
                 <tbody id="movementsTableBody"></tbody>
               </table>
             </div>
@@ -1034,6 +1147,15 @@
       let isApplyingRemote = false;
       let dbRef = null;
 
+      function togglePasswordVisibility() {
+        const passInput = document.getElementById("passwordInput");
+        const toggleBtn = document.getElementById("togglePasswordBtn");
+        if (!passInput || !toggleBtn) return;
+        const isHidden = passInput.type === "password";
+        passInput.type = isHidden ? "text" : "password";
+        toggleBtn.textContent = isHidden ? "🙈" : "👁️";
+      }
+
       function parseNum(val, fallback = 0) {
         const cleaned = String(val ?? "").replace(/,/g, ".").trim();
         const num = parseFloat(cleaned);
@@ -1195,12 +1317,7 @@
 
       function getItemTypesList() {
         const saved = readStorage(ITEM_TYPES_KEY, DEFAULT_ITEM_TYPES);
-        const list = Array.isArray(saved) && saved.length ? saved : [...DEFAULT_ITEM_TYPES];
-        const merged = [...DEFAULT_ITEM_TYPES];
-        list.forEach((t) => {
-          if (t && !merged.includes(t)) merged.push(t);
-        });
-        return merged;
+        return Array.isArray(saved) && saved.length ? saved : [...DEFAULT_ITEM_TYPES];
       }
 
       function renderItemTypesUI() {
@@ -1226,6 +1343,20 @@
             filterSel.value = prevFilter;
           }
         }
+
+        const chipsEl = document.getElementById("inventoryTypesChips");
+        if (chipsEl) {
+          chipsEl.innerHTML = types
+            .map(
+              (t) => `
+              <span class="meta-chip">
+                <span>${escapeHTML(t)}</span>
+                <button type="button" class="meta-chip-del" title="حذف النوع" onclick="EngineeringSystem.removeItemType('${escapeHTML(t)}')">×</button>
+              </span>
+            `
+            )
+            .join("");
+        }
       }
 
       function addItemType(inputId) {
@@ -1247,10 +1378,21 @@
         if (inputEl) inputEl.value = "";
       }
 
+      function removeItemType(typeName) {
+        const types = getItemTypesList();
+        if (types.length <= 1) {
+          alert("يجب الإبقاء على نوع واحد على الأقل.");
+          return;
+        }
+        const nextTypes = types.filter((t) => t !== typeName);
+        writeStorage(ITEM_TYPES_KEY, nextTypes);
+        pushStateToFirebase();
+        renderItemTypesUI();
+      }
+
       function getUnitsList() {
         const saved = readStorage(UNITS_KEY, DEFAULT_UNITS);
-        const list = Array.isArray(saved) && saved.length ? saved : [...DEFAULT_UNITS];
-        return list.includes("قطعة") ? list : ["قطعة", ...list];
+        return Array.isArray(saved) && saved.length ? saved : [...DEFAULT_UNITS];
       }
 
       function renderUnitsUI() {
@@ -1264,6 +1406,23 @@
             sel.value = units[0] || "قطعة";
           }
         });
+
+        const chipsHTML = units
+          .map(
+            (u) => `
+            <span class="meta-chip">
+              <span>${escapeHTML(u)}</span>
+              <button type="button" class="meta-chip-del" title="حذف الوحدة" onclick="EngineeringSystem.removeUnit('${escapeHTML(u)}')">×</button>
+            </span>
+          `
+          )
+          .join("");
+
+        const invUnitsChips = document.getElementById("inventoryUnitsChips");
+        if (invUnitsChips) invUnitsChips.innerHTML = chipsHTML;
+
+        const movUnitsChips = document.getElementById("movementUnitsChips");
+        if (movUnitsChips) movUnitsChips.innerHTML = chipsHTML;
       }
 
       function addUnit(inputId) {
@@ -1284,6 +1443,18 @@
           sel.value = unitName;
         });
         if (inputEl) inputEl.value = "";
+      }
+
+      function removeUnit(unitName) {
+        const units = getUnitsList();
+        if (units.length <= 1) {
+          alert("يجب الإبقاء على وحدة واحدة على الأقل.");
+          return;
+        }
+        const nextUnits = units.filter((u) => u !== unitName);
+        writeStorage(UNITS_KEY, nextUnits);
+        pushStateToFirebase();
+        renderUnitsUI();
       }
 
       function getDepartmentsList() {
@@ -1498,7 +1669,13 @@
           JSON.stringify({ name: roleLabel, role: matched.role, loginAt: new Date().toISOString() })
         );
 
-        if (passInput) passInput.value = "";
+        if (passInput) {
+          passInput.value = "";
+          passInput.type = "password";
+        }
+        const toggleBtn = document.getElementById("togglePasswordBtn");
+        if (toggleBtn) toggleBtn.textContent = "👁️";
+
         const err = document.getElementById("loginError");
         if (err) {
           err.textContent = "";
@@ -1754,6 +1931,7 @@
 
       function renderMovements() {
         const movements = readStorage(MOVEMENTS_KEY, DEFAULT_MOVEMENTS);
+        const canDelete = hasPermission("canDelete");
         const tbody = document.getElementById("movementsTableBody");
         tbody.innerHTML = movements
           .map(
@@ -1766,8 +1944,13 @@
               <td>${formatQty(m.qty)} ${escapeHTML(m.unit || "قطعة")}</td>
               <td>${escapeHTML(m.ref)}</td>
               <td>${escapeHTML(m.actor)}</td>
-              <td class="no-print">
+              <td class="no-print" style="white-space:nowrap;">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="EngineeringSystem.editMovementActor(${idx})">✏️ تعديل</button>
+                ${
+                  canDelete
+                    ? `<button type="button" class="btn btn-danger btn-sm btn-delete" data-action="delete" onclick="EngineeringSystem.deleteMovementRecord('${escapeHTML(m.id)}')">🗑️ حذف</button>`
+                    : `<span style="color:#334155; font-weight:600; font-size:12px;">🔒 للمهندس والإدارة</span>`
+                }
               </td>
             </tr>
           `
@@ -1825,6 +2008,18 @@
         if (qtyInput) qtyInput.value = "";
         if (refInput) refInput.value = "";
         if (actorInput) actorInput.value = "";
+        renderAll();
+      }
+
+      function deleteMovementRecord(id) {
+        if (!hasPermission("canDelete")) {
+          alert("عذراً: حذف حركات المخزون متاح لحساب المهندس والإدارة فقط.");
+          return;
+        }
+        const movements = readStorage(MOVEMENTS_KEY, DEFAULT_MOVEMENTS);
+        const nextMovements = movements.filter((m) => String(m.id) !== String(id));
+        writeStorage(MOVEMENTS_KEY, nextMovements);
+        pushStateToFirebase();
         renderAll();
       }
 
@@ -2196,11 +2391,14 @@
       }
 
       return {
+        togglePasswordVisibility,
         loginSystem,
         logoutSystem,
         navigateTo,
         addItemType,
+        removeItemType,
         addUnit,
+        removeUnit,
         addDepartment,
         removeDepartment,
         addInventoryItem,
@@ -2208,6 +2406,7 @@
         renderInventory,
         resetInventoryFilters,
         addMovementRecord,
+        deleteMovementRecord,
         editMovementActor,
         createMaterialRequest,
         approveRequest,
