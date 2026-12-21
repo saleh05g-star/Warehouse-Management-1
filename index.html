@@ -447,38 +447,51 @@
       border-top: 1px solid var(--border);
     }
 
-    .dept-chips-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    .dept-list-box {
       margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+    }
+
+    .dept-chips-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
     }
 
     .dept-chip {
-      display: inline-flex;
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      background: #f8fafc;
-      border: 1px solid #94a3b8;
-      border-radius: 999px;
-      padding: 5px 12px;
+      background: #fee2e2;
+      border: 1px solid #f87171;
+      border-radius: 10px;
+      padding: 7px 12px;
       font-size: 12px;
       font-weight: 700;
-      color: var(--text-main);
+      color: #7f1d1d;
     }
 
     .dept-chip-remove {
       border: none;
-      background: var(--danger);
+      background: #dc2626;
       color: #ffffff;
       border-radius: 999px;
-      width: 20px;
-      height: 20px;
-      line-height: 18px;
+      width: 22px;
+      height: 22px;
+      line-height: 20px;
       padding: 0;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dept-chip-remove:hover {
+      background: #991b1b;
     }
 
     .hidden-pages-grid {
@@ -767,12 +780,14 @@
             </div>
 
             <div class="dept-manage-box">
-              <strong style="font-size: 13px;">🏷️ إدارة الأقسام (إضافة قسم جديد أو إلغاء قسم):</strong>
+              <strong style="font-size: 13px;">🏷️ إدارة الأقسام (إضافة قسم جديد أو حذف قسم):</strong>
               <div class="inline-form" style="margin-top: 8px;">
                 <input id="newDeptInput" type="text" class="form-control" placeholder="اسم القسم الجديد (مثال: Safety (السلامة))" />
                 <button type="button" class="btn btn-primary" style="width: auto;" onclick="EngineeringSystem.addDepartment()">➕ إضافة قسم</button>
               </div>
-              <div id="departmentsChipsContainer" class="dept-chips-wrap"></div>
+              <div class="dept-list-box">
+                <div id="departmentsChipsContainer" class="dept-chips-wrap"></div>
+              </div>
             </div>
           </div>
 
@@ -1297,7 +1312,7 @@
               (d) => `
               <span class="dept-chip">
                 <span>${escapeHTML(d)}</span>
-                <button type="button" class="dept-chip-remove" title="إلغاء القسم" onclick="EngineeringSystem.removeDepartment('${escapeHTML(d)}')">×</button>
+                <button type="button" class="dept-chip-remove" title="حذف القسم" onclick="EngineeringSystem.removeDepartment('${escapeHTML(d)}')">×</button>
               </span>
             `
             )
