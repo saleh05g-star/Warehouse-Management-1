@@ -390,6 +390,97 @@
       margin-top: 10px;
     }
 
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .filter-bar input {
+      flex: 1 1 220px;
+      min-width: 180px;
+    }
+
+    .filter-bar select {
+      flex: 0 1 200px;
+      min-width: 150px;
+    }
+
+    .qty-unit-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .qty-unit-group input {
+      flex: 1 1 60%;
+      min-width: 90px;
+    }
+
+    .qty-unit-group select {
+      flex: 0 0 96px;
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    .add-unit-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .add-unit-row input {
+      max-width: 240px;
+    }
+
+    .dept-manage-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dept-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .dept-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #94a3b8;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .dept-chip-remove {
+      border: none;
+      background: var(--danger);
+      color: #ffffff;
+      border-radius: 999px;
+      width: 20px;
+      height: 20px;
+      line-height: 18px;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .hidden-pages-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -657,26 +748,48 @@
             <div class="inline-form">
               <input id="itemCodeInput" type="text" class="form-control" placeholder="كود الصنف (مثال: HVAC-003)" />
               <input id="itemNameInput" type="text" class="form-control" placeholder="اسم الصنف" />
-              <select id="itemDeptInput" class="form-control">
-                <option value="HVAC (التكييف والتبريد)">HVAC (التكييف والتبريد)</option>
-                <option value="Electrical (الكهرباء)">Electrical (الكهرباء)</option>
-                <option value="Mechanical (الميكانيكا)">Mechanical (الميكانيكا)</option>
-                <option value="Plumbing (السباكة والصرف)">Plumbing (السباكة والصرف)</option>
-                <option value="Fire Fighting (مكافحة الحريق)">Fire Fighting (مكافحة الحريق)</option>
-                <option value="Civil (الأعمال المدنية)">Civil (الأعمال المدنية)</option>
-              </select>
-              <input id="itemQtyInput" type="number" min="0" class="form-control" placeholder="الكمية الحالية" />
-              <input id="itemReorderInput" type="number" min="0" class="form-control" placeholder="حد إعادة الطلب" />
-              <input id="itemPriceInput" type="number" min="0" step="0.01" class="form-control" placeholder="سعر الوحدة (ر.س)" />
+              <select id="itemTypeInput" class="form-control item-type-select" aria-label="نوع الصنف"></select>
+              <select id="itemDeptInput" class="form-control"></select>
+              <div class="qty-unit-group">
+                <input id="itemQtyInput" type="number" min="0" step="any" inputmode="decimal" class="form-control" placeholder="الكمية (رقم أو كسر)" />
+                <select id="itemUnitInput" class="form-control unit-select" aria-label="وحدة الكمية"></select>
+              </div>
+              <input id="itemReorderInput" type="number" min="0" step="any" inputmode="decimal" class="form-control" placeholder="حد إعادة الطلب" />
+              <input id="itemPriceInput" type="number" min="0" step="0.01" inputmode="decimal" class="form-control" placeholder="سعر الوحدة (ر.س)" />
               <button type="button" class="btn btn-success" onclick="EngineeringSystem.addInventoryItem()">➕ إضافة صنف</button>
+            </div>
+
+            <div class="add-unit-row">
+              <input id="newItemTypeInput" type="text" class="form-control" placeholder="إضافة نوع جديد مستقبلاً (مثال: مواد تشغيل)" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="EngineeringSystem.addItemType('newItemTypeInput')">➕ إضافة نوع</button>
+              <input id="newUnitInventoryInput" type="text" class="form-control" placeholder="إضافة وحدة جديدة (مثال: لفة، متر، كرتون)" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="EngineeringSystem.addUnit('newUnitInventoryInput')">➕ إضافة وحدة</button>
+            </div>
+
+            <div class="dept-manage-box">
+              <strong style="font-size: 13px;">🏷️ إدارة الأقسام (إضافة قسم جديد أو إلغاء قسم):</strong>
+              <div class="inline-form" style="margin-top: 8px;">
+                <input id="newDeptInput" type="text" class="form-control" placeholder="اسم القسم الجديد (مثال: Safety (السلامة))" />
+                <button type="button" class="btn btn-primary" style="width: auto;" onclick="EngineeringSystem.addDepartment()">➕ إضافة قسم</button>
+              </div>
+              <div id="departmentsChipsContainer" class="dept-chips-wrap"></div>
             </div>
           </div>
 
           <div class="panel">
             <div class="panel-header"><h3 class="panel-title">📦 سجل الأصناف (Inventory)</h3></div>
+
+            <div class="filter-bar no-print">
+              <select id="inventoryTypeFilter" class="form-control" aria-label="فرز حسب النوع" onchange="EngineeringSystem.renderInventory()">
+                <option value="">الكل (مستهلك / قطع غيار)</option>
+              </select>
+              <input id="inventorySearchInput" type="text" class="form-control" placeholder="🔍 بحث بالاسم أو الكود أو القسم..." oninput="EngineeringSystem.renderInventory()" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="EngineeringSystem.resetInventoryFilters()">↺ إعادة ضبط</button>
+            </div>
+
             <div class="table-wrap">
               <table>
-                <thead><tr><th>الكود</th><th>الصنف</th><th>القسم</th><th>الكمية</th><th>حد الطلب</th><th>سعر الوحدة</th><th class="no-print">الإجراء</th></tr></thead>
+                <thead><tr><th>الكود</th><th>الصنف</th><th>النوع</th><th>القسم</th><th>الكمية</th><th>حد الطلب</th><th>سعر الوحدة</th><th class="no-print">الإجراء</th></tr></thead>
                 <tbody id="inventoryTableBody"></tbody>
               </table>
             </div>
@@ -692,10 +805,18 @@
                 <option value="صرف">📤 صرف</option>
               </select>
               <select id="movItemSelect" class="form-control"></select>
-              <input id="movQtyInput" type="number" min="1" class="form-control" placeholder="الكمية" />
+              <div class="qty-unit-group">
+                <input id="movQtyInput" type="number" min="0.01" step="any" inputmode="decimal" class="form-control" placeholder="الكمية (رقم أو كسر)" />
+                <select id="movUnitInput" class="form-control unit-select" aria-label="وحدة الحركة"></select>
+              </div>
               <input id="movRefInput" type="text" class="form-control" placeholder="أمر العمل / المرجع (مثال: WO-5010)" />
               <input id="movActorInput" type="text" class="form-control" placeholder="اسم المنفذ (مثال: م. خالد العتيبي)" />
               <button type="button" class="btn btn-primary" onclick="EngineeringSystem.addMovementRecord()">✅ تسجيل الحركة</button>
+            </div>
+
+            <div class="add-unit-row">
+              <input id="newUnitMovementInput" type="text" class="form-control" placeholder="إضافة وحدة جديدة (مثال: قطعة، متر، كرتون)" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="EngineeringSystem.addUnit('newUnitMovementInput')">➕ إضافة وحدة</button>
             </div>
           </div>
 
@@ -715,7 +836,7 @@
             <div class="panel-header"><h3 class="panel-title">📝 إنشاء طلب مواد جديد (MR)</h3></div>
             <div class="inline-form">
               <input id="mrTitleInput" type="text" class="form-control" placeholder="وصف المواد المطلوبة" />
-              <input id="mrQtyInput" type="number" min="1" class="form-control" placeholder="الكمية المطلوبة" />
+              <input id="mrQtyInput" type="number" min="0.01" step="any" inputmode="decimal" class="form-control" placeholder="الكمية المطلوبة" />
               <button type="button" class="btn btn-success" onclick="EngineeringSystem.createMaterialRequest()">📤 إرسال الطلب للاعتماد</button>
             </div>
           </div>
@@ -806,6 +927,9 @@
       const REQUESTS_KEY = "eng_system_requests_v4";
       const PASSWORDS_KEY = "eng_system_passwords_v4";
       const HIDDEN_PAGES_KEY = "eng_system_hidden_pages_v1";
+      const DEPARTMENTS_KEY = "eng_system_departments_v1";
+      const UNITS_KEY = "eng_system_units_v1";
+      const ITEM_TYPES_KEY = "eng_system_item_types_v1";
 
       const FIREBASE_CONFIG = {
         apiKey: "AIzaSyDQk1HH0WijazpdFnuMT8v-iT_NkcV_RtY",
@@ -818,6 +942,18 @@
         measurementId: "G-RJ47KC2PPR"
       };
       const FIREBASE_DB_PATH = "warehouse-management-93725/eng_system_v4";
+
+      const DEFAULT_DEPARTMENTS = [
+        "HVAC (التكييف والتبريد)",
+        "Electrical (الكهرباء)",
+        "Mechanical (الميكانيكا)",
+        "Plumbing (السباكة والصرف)",
+        "Fire Fighting (مكافحة الحريق)",
+        "Civil (الأعمال المدنية)"
+      ];
+
+      const DEFAULT_UNITS = ["قطعة", "متر", "كرتون"];
+      const DEFAULT_ITEM_TYPES = ["مستهلك", "قطع غيار"];
 
       const DEFAULT_HIDDEN_PAGES = Object.freeze({
         engineer: [],
@@ -861,18 +997,18 @@
       });
 
       const DEFAULT_INVENTORY = [
-        { id: "ITM-1", code: "HVAC-001", name: "فلتر هواء أولي 24x24x2 إنش", department: "HVAC (التكييف والتبريد)", qty: 4, reorder: 6, price: 85 },
-        { id: "ITM-2", code: "HVAC-002", name: "سير مروحة وحدة مناولة هواء AHU", department: "HVAC (التكييف والتبريد)", qty: 4, reorder: 6, price: 140 },
-        { id: "ITM-3", code: "ELEC-001", name: "كابل نحاسي معزول 4 ملم أحمر", department: "Electrical (الكهرباء)", qty: 9, reorder: 10, price: 210 },
-        { id: "ITM-4", code: "FIRE-001", name: "كاشف دخان ضوئي مع قاعدة", department: "Fire Fighting (مكافحة الحريق)", qty: 2, reorder: 6, price: 195 },
-        { id: "ITM-5", code: "PLMB-001", name: "محبس بوابة نحاسي 1.5 بوصة", department: "Plumbing (السباكة والصرف)", qty: 14, reorder: 5, price: 112 },
-        { id: "ITM-6", code: "MECH-001", name: "طقم مانع تسرب ميكانيكي لمضخة", department: "Mechanical (الميكانيكا)", qty: 11, reorder: 4, price: 165 }
+        { id: "ITM-1", code: "HVAC-001", name: "فلتر هواء أولي 24x24x2 إنش", itemType: "مستهلك", department: "HVAC (التكييف والتبريد)", qty: 4, unit: "قطعة", reorder: 6, price: 85 },
+        { id: "ITM-2", code: "HVAC-002", name: "سير مروحة وحدة مناولة هواء AHU", itemType: "قطع غيار", department: "HVAC (التكييف والتبريد)", qty: 4, unit: "قطعة", reorder: 6, price: 140 },
+        { id: "ITM-3", code: "ELEC-001", name: "كابل نحاسي معزول 4 ملم أحمر", itemType: "مستهلك", department: "Electrical (الكهرباء)", qty: 9, unit: "كرتون", reorder: 10, price: 210 },
+        { id: "ITM-4", code: "FIRE-001", name: "كاشف دخان ضوئي مع قاعدة", itemType: "قطع غيار", department: "Fire Fighting (مكافحة الحريق)", qty: 2, unit: "قطعة", reorder: 6, price: 195 },
+        { id: "ITM-5", code: "PLMB-001", name: "محبس بوابة نحاسي 1.5 بوصة", itemType: "قطع غيار", department: "Plumbing (السباكة والصرف)", qty: 14, unit: "قطعة", reorder: 5, price: 112 },
+        { id: "ITM-6", code: "MECH-001", name: "طقم مانع تسرب ميكانيكي لمضخة", itemType: "قطع غيار", department: "Mechanical (الميكانيكا)", qty: 11, unit: "قطعة", reorder: 4, price: 165 }
       ];
 
       const DEFAULT_MOVEMENTS = [
-        { id: "MOV-1001", date: "2026-12-10", type: "استلام", itemName: "فلتر هواء أولي 24x24x2 إنش", qty: 20, ref: "PO-8841", actor: "م. خالد العتيبي" },
-        { id: "MOV-1002", date: "2026-12-12", type: "صرف", itemName: "فلتر هواء أولي 24x24x2 إنش", qty: 2, ref: "WO-4019", actor: "أحمد السبيعي" },
-        { id: "MOV-1003", date: "2026-12-14", type: "صرف", itemName: "كاشف دخان ضوئي مع قاعدة", qty: 4, ref: "WO-4055", actor: "سالم القحطاني" }
+        { id: "MOV-1001", date: "2026-12-10", type: "استلام", itemName: "فلتر هواء أولي 24x24x2 إنش", qty: 20, unit: "قطعة", ref: "PO-8841", actor: "م. خالد العتيبي" },
+        { id: "MOV-1002", date: "2026-12-12", type: "صرف", itemName: "فلتر هواء أولي 24x24x2 إنش", qty: 2, unit: "قطعة", ref: "WO-4019", actor: "أحمد السبيعي" },
+        { id: "MOV-1003", date: "2026-12-14", type: "صرف", itemName: "كاشف دخان ضوئي مع قاعدة", qty: 4, unit: "قطعة", ref: "WO-4055", actor: "سالم القحطاني" }
       ];
 
       const DEFAULT_REQUESTS = [
@@ -882,6 +1018,17 @@
 
       let isApplyingRemote = false;
       let dbRef = null;
+
+      function parseNum(val, fallback = 0) {
+        const cleaned = String(val ?? "").replace(/,/g, ".").trim();
+        const num = parseFloat(cleaned);
+        return Number.isFinite(num) ? num : fallback;
+      }
+
+      function formatQty(val) {
+        const num = parseNum(val, 0);
+        return Number.isInteger(num) ? String(num) : String(Number(num.toFixed(4)));
+      }
 
       function updateSyncBadge(text, isError = false) {
         const badge = document.getElementById("firebaseSyncBadge");
@@ -897,6 +1044,9 @@
           requests: readStorage(REQUESTS_KEY, DEFAULT_REQUESTS),
           passwords: getSavedPasswordsMap(),
           hiddenPages: getHiddenPagesMap(),
+          departments: getDepartmentsList(),
+          units: getUnitsList(),
+          itemTypes: getItemTypesList(),
           updatedAt: Date.now()
         };
       }
@@ -930,6 +1080,15 @@
               engineer: Array.isArray(remoteData.hiddenPages.engineer) ? remoteData.hiddenPages.engineer : [],
               technician: Array.isArray(remoteData.hiddenPages.technician) ? remoteData.hiddenPages.technician : []
             });
+          }
+          if (Array.isArray(remoteData.departments) && remoteData.departments.length) {
+            writeStorage(DEPARTMENTS_KEY, remoteData.departments);
+          }
+          if (Array.isArray(remoteData.units) && remoteData.units.length) {
+            writeStorage(UNITS_KEY, remoteData.units);
+          }
+          if (Array.isArray(remoteData.itemTypes) && remoteData.itemTypes.length) {
+            writeStorage(ITEM_TYPES_KEY, remoteData.itemTypes);
           }
           renderAll();
           updateSyncBadge("🔄 مزامنة Firebase نشطة");
@@ -1017,6 +1176,166 @@
 
       function writeStorage(key, value) {
         localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      function getItemTypesList() {
+        const saved = readStorage(ITEM_TYPES_KEY, DEFAULT_ITEM_TYPES);
+        const list = Array.isArray(saved) && saved.length ? saved : [...DEFAULT_ITEM_TYPES];
+        const merged = [...DEFAULT_ITEM_TYPES];
+        list.forEach((t) => {
+          if (t && !merged.includes(t)) merged.push(t);
+        });
+        return merged;
+      }
+
+      function renderItemTypesUI() {
+        const types = getItemTypesList();
+        const sel = document.getElementById("itemTypeInput");
+        if (sel) {
+          const prevVal = sel.value;
+          sel.innerHTML = types.map((t) => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join("");
+          if (prevVal && types.includes(prevVal)) {
+            sel.value = prevVal;
+          } else {
+            sel.value = types[0] || "مستهلك";
+          }
+        }
+
+        const filterSel = document.getElementById("inventoryTypeFilter");
+        if (filterSel) {
+          const prevFilter = filterSel.value;
+          filterSel.innerHTML =
+            `<option value="">الكل (مستهلك / قطع غيار)</option>` +
+            types.map((t) => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join("");
+          if (prevFilter && types.includes(prevFilter)) {
+            filterSel.value = prevFilter;
+          }
+        }
+      }
+
+      function addItemType(inputId) {
+        const inputEl = document.getElementById(inputId);
+        const typeName = (inputEl?.value || "").trim();
+        if (!typeName) {
+          alert("يرجى كتابة اسم النوع الجديد.");
+          return;
+        }
+        const types = getItemTypesList();
+        if (!types.includes(typeName)) {
+          types.push(typeName);
+          writeStorage(ITEM_TYPES_KEY, types);
+          pushStateToFirebase();
+        }
+        renderItemTypesUI();
+        const sel = document.getElementById("itemTypeInput");
+        if (sel) sel.value = typeName;
+        if (inputEl) inputEl.value = "";
+      }
+
+      function getUnitsList() {
+        const saved = readStorage(UNITS_KEY, DEFAULT_UNITS);
+        const list = Array.isArray(saved) && saved.length ? saved : [...DEFAULT_UNITS];
+        return list.includes("قطعة") ? list : ["قطعة", ...list];
+      }
+
+      function renderUnitsUI() {
+        const units = getUnitsList();
+        document.querySelectorAll("select.unit-select").forEach((sel) => {
+          const prevVal = sel.value;
+          sel.innerHTML = units.map((u) => `<option value="${escapeHTML(u)}">${escapeHTML(u)}</option>`).join("");
+          if (prevVal && units.includes(prevVal)) {
+            sel.value = prevVal;
+          } else {
+            sel.value = units[0] || "قطعة";
+          }
+        });
+      }
+
+      function addUnit(inputId) {
+        const inputEl = document.getElementById(inputId);
+        const unitName = (inputEl?.value || "").trim();
+        if (!unitName) {
+          alert("يرجى كتابة اسم الوحدة الجديدة.");
+          return;
+        }
+        const units = getUnitsList();
+        if (!units.includes(unitName)) {
+          units.push(unitName);
+          writeStorage(UNITS_KEY, units);
+          pushStateToFirebase();
+        }
+        renderUnitsUI();
+        document.querySelectorAll("select.unit-select").forEach((sel) => {
+          sel.value = unitName;
+        });
+        if (inputEl) inputEl.value = "";
+      }
+
+      function getDepartmentsList() {
+        const saved = readStorage(DEPARTMENTS_KEY, DEFAULT_DEPARTMENTS);
+        return Array.isArray(saved) && saved.length ? saved : [...DEFAULT_DEPARTMENTS];
+      }
+
+      function renderDepartmentsUI() {
+        const depts = getDepartmentsList();
+        const selectEl = document.getElementById("itemDeptInput");
+        const currentSelected = selectEl ? selectEl.value : "";
+
+        if (selectEl) {
+          selectEl.innerHTML = depts.length
+            ? depts.map((d) => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join("")
+            : `<option value="عام">عام</option>`;
+          if (currentSelected && depts.includes(currentSelected)) {
+            selectEl.value = currentSelected;
+          }
+        }
+
+        const chipsBox = document.getElementById("departmentsChipsContainer");
+        if (chipsBox) {
+          chipsBox.innerHTML = depts
+            .map(
+              (d) => `
+              <span class="dept-chip">
+                <span>${escapeHTML(d)}</span>
+                <button type="button" class="dept-chip-remove" title="إلغاء القسم" onclick="EngineeringSystem.removeDepartment('${escapeHTML(d)}')">×</button>
+              </span>
+            `
+            )
+            .join("");
+        }
+      }
+
+      function addDepartment() {
+        const inputEl = document.getElementById("newDeptInput");
+        const name = (inputEl?.value || "").trim();
+        if (!name) {
+          alert("يرجى كتابة اسم القسم الجديد.");
+          return;
+        }
+        const depts = getDepartmentsList();
+        if (depts.includes(name)) {
+          alert("هذا القسم موجود بالفعل.");
+          return;
+        }
+        depts.push(name);
+        writeStorage(DEPARTMENTS_KEY, depts);
+        pushStateToFirebase();
+        if (inputEl) inputEl.value = "";
+        renderDepartmentsUI();
+        renderDashboard();
+      }
+
+      function removeDepartment(deptName) {
+        const depts = getDepartmentsList();
+        if (depts.length <= 1) {
+          alert("يجب الإبقاء على قسم واحد على الأقل في النظام.");
+          return;
+        }
+        const nextDepts = depts.filter((d) => d !== deptName);
+        writeStorage(DEPARTMENTS_KEY, nextDepts);
+        pushStateToFirebase();
+        renderDepartmentsUI();
+        renderDashboard();
       }
 
       function getHiddenPagesMap() {
@@ -1231,8 +1550,8 @@
         const movements = readStorage(MOVEMENTS_KEY, DEFAULT_MOVEMENTS);
         const requests = readStorage(REQUESTS_KEY, DEFAULT_REQUESTS);
 
-        const lowStockItems = items.filter((i) => Number(i.qty) <= Number(i.reorder));
-        const totalValue = items.reduce((sum, i) => sum + Number(i.qty || 0) * Number(i.price || 0), 0);
+        const lowStockItems = items.filter((i) => parseNum(i.qty) <= parseNum(i.reorder));
+        const totalValue = items.reduce((sum, i) => sum + parseNum(i.qty, 0) * parseNum(i.price, 0), 0);
         const pendingMR = requests.filter((r) => r.status === "pending_approval").length;
 
         document.getElementById("kpiTotalItems").textContent = String(items.length);
@@ -1241,6 +1560,9 @@
         document.getElementById("kpiPendingMR").textContent = String(pendingMR);
 
         const deptMap = {};
+        getDepartmentsList().forEach((d) => {
+          deptMap[d] = 0;
+        });
         items.forEach((item) => {
           const d = item.department || "أخرى";
           deptMap[d] = (deptMap[d] || 0) + 1;
@@ -1273,7 +1595,7 @@
               <tr>
                 <td><strong>${escapeHTML(i.name)}</strong><br><small style="color:#334155; font-weight:600;">${escapeHTML(i.code)}</small></td>
                 <td>${escapeHTML(i.department)}</td>
-                <td><span class="badge badge-rejected">⚠️ رصيد ${Number(i.qty)} / حد ${Number(i.reorder)}</span></td>
+                <td><span class="badge badge-rejected">⚠️ رصيد ${formatQty(i.qty)} ${escapeHTML(i.unit || "قطعة")} / حد ${formatQty(i.reorder)}</span></td>
               </tr>
             `
               )
@@ -1290,7 +1612,7 @@
               <td>${escapeHTML(m.date)}</td>
               <td><span class="badge ${m.type === "استلام" ? "badge-approved" : "badge-pending"}">${m.type === "استلام" ? "📥" : "📤"} ${escapeHTML(m.type)}</span></td>
               <td>${escapeHTML(m.itemName)}</td>
-              <td>${Number(m.qty)}</td>
+              <td>${formatQty(m.qty)} ${escapeHTML(m.unit || "قطعة")}</td>
               <td>${escapeHTML(m.actor)}</td>
             </tr>
           `
@@ -1298,37 +1620,61 @@
           .join("");
       }
 
+      function resetInventoryFilters() {
+        const filterSel = document.getElementById("inventoryTypeFilter");
+        const searchInp = document.getElementById("inventorySearchInput");
+        if (filterSel) filterSel.value = "";
+        if (searchInp) searchInp.value = "";
+        renderInventory();
+      }
+
       function renderInventory() {
         const items = readStorage(INVENTORY_KEY, DEFAULT_INVENTORY);
         const canDelete = hasPermission("canDelete");
         const tbody = document.getElementById("inventoryTableBody");
 
-        tbody.innerHTML = items
-          .map(
-            (item) => `
-            <tr>
-              <td>${escapeHTML(item.code)}</td>
-              <td>${escapeHTML(item.name)}</td>
-              <td>${escapeHTML(item.department)}</td>
-              <td>${Number(item.qty)}</td>
-              <td>${Number(item.reorder)}</td>
-              <td>${Number(item.price).toFixed(2)} ر.س</td>
-              <td class="no-print">
-                ${
-                  canDelete
-                    ? `<button type="button" class="btn btn-danger btn-sm btn-delete" data-action="delete" onclick="EngineeringSystem.deleteInventoryItem('${escapeHTML(item.id)}')">🗑️ حذف</button>`
-                    : `<span style="color:#334155; font-weight:600; font-size:12px;">🔒 للمهندس والإدارة</span>`
-                }
-              </td>
-            </tr>
-          `
-          )
-          .join("");
+        const selectedType = (document.getElementById("inventoryTypeFilter")?.value || "").trim();
+        const searchTerm = (document.getElementById("inventorySearchInput")?.value || "").trim().toLowerCase();
+
+        const filteredItems = items.filter((item) => {
+          const itemType = String(item.itemType || "مستهلك");
+          if (selectedType && itemType !== selectedType) return false;
+          if (!searchTerm) return true;
+          const haystack = [item.code, item.name, itemType, item.department]
+            .map((v) => String(v || "").toLowerCase())
+            .join(" ");
+          return haystack.includes(searchTerm);
+        });
+
+        tbody.innerHTML = filteredItems.length
+          ? filteredItems
+              .map(
+                (item) => `
+              <tr>
+                <td>${escapeHTML(item.code)}</td>
+                <td>${escapeHTML(item.name)}</td>
+                <td>${escapeHTML(item.itemType || "مستهلك")}</td>
+                <td>${escapeHTML(item.department)}</td>
+                <td>${formatQty(item.qty)} ${escapeHTML(item.unit || "قطعة")}</td>
+                <td>${formatQty(item.reorder)}</td>
+                <td>${parseNum(item.price, 0).toFixed(2)} ر.س</td>
+                <td class="no-print">
+                  ${
+                    canDelete
+                      ? `<button type="button" class="btn btn-danger btn-sm btn-delete" data-action="delete" onclick="EngineeringSystem.deleteInventoryItem('${escapeHTML(item.id)}')">🗑️ حذف</button>`
+                      : `<span style="color:#334155; font-weight:600; font-size:12px;">🔒 للمهندس والإدارة</span>`
+                  }
+                </td>
+              </tr>
+            `
+              )
+              .join("")
+          : `<tr><td colspan="8" style="text-align:center;">لا توجد أصناف مطابقة للفلتر أو البحث الحالي</td></tr>`;
 
         const select = document.getElementById("movItemSelect");
         if (select) {
           select.innerHTML = items
-            .map((i) => `<option value="${escapeHTML(i.id)}">${escapeHTML(i.name)} (الرصيد: ${Number(i.qty)})</option>`)
+            .map((i) => `<option value="${escapeHTML(i.id)}">${escapeHTML(i.name)} (الرصيد: ${formatQty(i.qty)} ${escapeHTML(i.unit || "قطعة")})</option>`)
             .join("");
         }
       }
@@ -1336,20 +1682,24 @@
       function addInventoryItem() {
         const codeInput = document.getElementById("itemCodeInput");
         const nameInput = document.getElementById("itemNameInput");
+        const typeInput = document.getElementById("itemTypeInput");
         const deptInput = document.getElementById("itemDeptInput");
         const qtyInput = document.getElementById("itemQtyInput");
+        const unitInput = document.getElementById("itemUnitInput");
         const reorderInput = document.getElementById("itemReorderInput");
         const priceInput = document.getElementById("itemPriceInput");
 
         const code = (codeInput?.value || "").trim();
         const name = (nameInput?.value || "").trim();
-        const department = deptInput?.value || "HVAC (التكييف والتبريد)";
-        const qty = Number(qtyInput?.value || 0);
-        const reorder = Number(reorderInput?.value || 0);
-        const price = Number(priceInput?.value || 0);
+        const itemType = typeInput?.value || getItemTypesList()[0] || "مستهلك";
+        const department = deptInput?.value || getDepartmentsList()[0] || "عام";
+        const qty = parseNum(qtyInput?.value, NaN);
+        const unit = unitInput?.value || getUnitsList()[0] || "قطعة";
+        const reorder = parseNum(reorderInput?.value, 0);
+        const price = parseNum(priceInput?.value, 0);
 
-        if (!code || !name) {
-          alert("يرجى إدخال كود الصنف واسم الصنف.");
+        if (!code || !name || Number.isNaN(qty) || qty < 0) {
+          alert("يرجى إدخال كود الصنف واسم الصنف وكمية رقمية صحيحة.");
           return;
         }
 
@@ -1358,8 +1708,10 @@
           id: `ITM-${Date.now()}`,
           code,
           name,
+          itemType,
           department,
           qty,
+          unit,
           reorder,
           price
         });
@@ -1396,7 +1748,7 @@
               <td>${escapeHTML(m.date)}</td>
               <td><span class="badge ${m.type === "استلام" ? "badge-approved" : "badge-pending"}">${m.type === "استلام" ? "📥" : "📤"} ${escapeHTML(m.type)}</span></td>
               <td>${escapeHTML(m.itemName)}</td>
-              <td>${Number(m.qty)}</td>
+              <td>${formatQty(m.qty)} ${escapeHTML(m.unit || "قطعة")}</td>
               <td>${escapeHTML(m.ref)}</td>
               <td>${escapeHTML(m.actor)}</td>
               <td class="no-print">
@@ -1412,28 +1764,32 @@
         const typeSelect = document.getElementById("movTypeInput");
         const itemSelect = document.getElementById("movItemSelect");
         const qtyInput = document.getElementById("movQtyInput");
+        const unitSelect = document.getElementById("movUnitInput");
         const refInput = document.getElementById("movRefInput");
         const actorInput = document.getElementById("movActorInput");
 
         const type = typeSelect?.value || "استلام";
         const itemId = itemSelect?.value || "";
-        const qty = Number(qtyInput?.value || 0);
+        const qty = parseNum(qtyInput?.value, NaN);
+        const unit = unitSelect?.value || getUnitsList()[0] || "قطعة";
         const ref = (refInput?.value || "").trim();
         const actorName = (actorInput?.value || "").trim();
 
         const items = readStorage(INVENTORY_KEY, DEFAULT_INVENTORY);
         const targetItem = items.find((i) => String(i.id) === String(itemId));
-        if (!targetItem || qty <= 0) {
-          alert("يرجى اختيار صنف وإدخال كمية صحيحة.");
+        if (!targetItem || Number.isNaN(qty) || qty <= 0) {
+          alert("يرجى اختيار صنف وإدخال كمية رقمية صحيحة.");
           return;
         }
 
-        if (type === "صرف" && Number(targetItem.qty) < qty) {
+        const currentQty = parseNum(targetItem.qty, 0);
+        if (type === "صرف" && currentQty < qty) {
           alert("الكمية المطلوبة للصرف أكبر من الرصيد المتاح في المستودع.");
           return;
         }
 
-        targetItem.qty = type === "استلام" ? Number(targetItem.qty) + qty : Number(targetItem.qty) - qty;
+        targetItem.qty = type === "استلام" ? currentQty + qty : currentQty - qty;
+        targetItem.unit = unit;
         writeStorage(INVENTORY_KEY, items);
 
         const movements = readStorage(MOVEMENTS_KEY, DEFAULT_MOVEMENTS);
@@ -1444,6 +1800,7 @@
           type,
           itemName: targetItem.name,
           qty,
+          unit,
           ref: ref || "بدون مرجع",
           actor: actorName || (user ? getRoleLabelArabic(user.role) : "فني")
         });
@@ -1471,6 +1828,7 @@
       function renderRequests() {
         const requests = readStorage(REQUESTS_KEY, DEFAULT_REQUESTS);
         const canApprove = hasPermission("canApprove");
+        const isManagement = getCurrentRole() === "management";
         const tbody = document.getElementById("requestsTableBody");
 
         tbody.innerHTML = requests
@@ -1481,19 +1839,23 @@
               statusBadge = `<span class="badge badge-rejected">❌ مرفوض</span><br><small style="color:#b91c1c; font-weight:600;">السبب: ${escapeHTML(r.rejectionReason || "")}</small>`;
             }
 
-            const actionsHTML =
-              canApprove && r.status === "pending_approval"
-                ? `
-                  <button type="button" class="btn btn-success btn-sm btn-approve" onclick="EngineeringSystem.approveRequest('${escapeHTML(r.id)}')">✅ اعتماد</button>
-                  <button type="button" class="btn btn-danger btn-sm btn-reject" onclick="EngineeringSystem.rejectRequest('${escapeHTML(r.id)}')">❌ رفض</button>
-                `
-                : `<span style="color:#334155; font-weight:600; font-size:12px;">${r.status === "pending_approval" ? "⏳ بانتظار المهندس/الإدارة" : "🔒 مغلق"}</span>`;
+            let actionsHTML = `<span style="color:#334155; font-weight:600; font-size:12px;">${r.status === "pending_approval" ? "⏳ بانتظار المهندس/الإدارة" : "🔒 مغلق"}</span>`;
+            if (canApprove && r.status === "pending_approval") {
+              actionsHTML = `
+                <button type="button" class="btn btn-success btn-sm btn-approve" onclick="EngineeringSystem.approveRequest('${escapeHTML(r.id)}')">✅ اعتماد</button>
+                <button type="button" class="btn btn-danger btn-sm btn-reject" onclick="EngineeringSystem.rejectRequest('${escapeHTML(r.id)}')">❌ رفض</button>
+              `;
+            } else if (isManagement && r.status === "rejected") {
+              actionsHTML = `
+                <button type="button" class="btn btn-danger btn-sm btn-delete" data-action="delete" onclick="EngineeringSystem.deleteRejectedRequest('${escapeHTML(r.id)}')">🗑️ حذف</button>
+              `;
+            }
 
             return `
               <tr>
                 <td>${escapeHTML(r.id)}</td>
                 <td>${escapeHTML(r.title)}</td>
-                <td>${Number(r.qty)}</td>
+                <td>${formatQty(r.qty)}</td>
                 <td>${escapeHTML(r.createdBy)}</td>
                 <td>${statusBadge}</td>
                 <td class="no-print">${actionsHTML}</td>
@@ -1507,8 +1869,8 @@
         const titleInput = document.getElementById("mrTitleInput");
         const qtyInput = document.getElementById("mrQtyInput");
         const title = (titleInput?.value || "").trim();
-        const qty = Number(qtyInput?.value || 0);
-        if (!title || qty <= 0) {
+        const qty = parseNum(qtyInput?.value, NaN);
+        if (!title || Number.isNaN(qty) || qty <= 0) {
           alert("يرجى إدخال وصف المواد والكمية المطلوبة.");
           return;
         }
@@ -1557,6 +1919,19 @@
           pushStateToFirebase();
           renderAll();
         }
+      }
+
+      function deleteRejectedRequest(id) {
+        if (getCurrentRole() !== "management") {
+          alert("عذراً: حذف الطلبات المرفوضة متاح لحساب الإدارة فقط.");
+          return;
+        }
+        const requests = readStorage(REQUESTS_KEY, DEFAULT_REQUESTS).filter(
+          (r) => !(String(r.id) === String(id) && r.status === "rejected")
+        );
+        writeStorage(REQUESTS_KEY, requests);
+        pushStateToFirebase();
+        renderAll();
       }
 
       function renderPasswordsAndRoles() {
@@ -1721,6 +2096,9 @@
           exportedBy: user ? getRoleLabelArabic(user.role) : "الإدارة",
           passwords: getSavedPasswordsMap(),
           hiddenPages: getHiddenPagesMap(),
+          departments: getDepartmentsList(),
+          units: getUnitsList(),
+          itemTypes: getItemTypesList(),
           inventory: readStorage(INVENTORY_KEY, DEFAULT_INVENTORY),
           movements: readStorage(MOVEMENTS_KEY, DEFAULT_MOVEMENTS),
           requests: readStorage(REQUESTS_KEY, DEFAULT_REQUESTS)
@@ -1750,6 +2128,9 @@
             const data = JSON.parse(String(e.target?.result || "{}"));
             if (data.passwords && typeof data.passwords === "object") writeStorage(PASSWORDS_KEY, data.passwords);
             if (data.hiddenPages && typeof data.hiddenPages === "object") writeStorage(HIDDEN_PAGES_KEY, data.hiddenPages);
+            if (Array.isArray(data.departments) && data.departments.length) writeStorage(DEPARTMENTS_KEY, data.departments);
+            if (Array.isArray(data.units) && data.units.length) writeStorage(UNITS_KEY, data.units);
+            if (Array.isArray(data.itemTypes) && data.itemTypes.length) writeStorage(ITEM_TYPES_KEY, data.itemTypes);
             if (Array.isArray(data.inventory)) writeStorage(INVENTORY_KEY, data.inventory);
             if (Array.isArray(data.movements)) writeStorage(MOVEMENTS_KEY, data.movements);
             if (Array.isArray(data.requests)) writeStorage(REQUESTS_KEY, data.requests);
@@ -1765,6 +2146,9 @@
       }
 
       function renderAll() {
+        renderItemTypesUI();
+        renderUnitsUI();
+        renderDepartmentsUI();
         renderDashboard();
         renderInventory();
         renderMovements();
@@ -1800,13 +2184,20 @@
         loginSystem,
         logoutSystem,
         navigateTo,
+        addItemType,
+        addUnit,
+        addDepartment,
+        removeDepartment,
         addInventoryItem,
         deleteInventoryItem,
+        renderInventory,
+        resetInventoryFilters,
         addMovementRecord,
         editMovementActor,
         createMaterialRequest,
         approveRequest,
         rejectRequest,
+        deleteRejectedRequest,
         changeRolePassword,
         resetDefaultPasswords,
         saveHiddenPagesConfig,
